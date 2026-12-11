@@ -44,7 +44,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: install/grpc
-          # if you change any of the build flags or adapt the build otherwise, increase the v1 to invalidate the cache
+          # if you change any of the build flags or adapt the build otherwise, increase the version suffix to invalidate the cache
           key: grpc-${{ env.GRPC_VERSION }}-${{ runner.os }}-v2
 
       - name: Build gRPC
@@ -52,7 +52,7 @@ jobs:
         shell: bash
         run: |
           git clone --recurse-submodules -b v${GRPC_VERSION} --depth 1 --shallow-submodules https://github.com/grpc/grpc
-          cmake -Bcmake_build_debug -DgRPC_INSTALL=ON -DgRPC_BUILD_TESTS=OFF -DCMAKE_CXX_STANDARD=17 -DCMAKE_INSTALL_PREFIX=install/grpc grpc
+          cmake -Bcmake_build_debug -DCMAKE_DEBUG_POSTFIX=d -DgRPC_INSTALL=ON -DgRPC_BUILD_TESTS=OFF -DCMAKE_CXX_STANDARD=17 -DCMAKE_INSTALL_PREFIX=install/grpc grpc
           cmake --build cmake_build_debug --config Debug --target install -j 4
           cmake -Bcmake_build -DgRPC_INSTALL=ON -DgRPC_BUILD_TESTS=OFF -DCMAKE_CXX_STANDARD=17 -DCMAKE_INSTALL_PREFIX=install/grpc grpc
           cmake --build cmake_build --config Release --target install -j 4
@@ -67,7 +67,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: install/geos
-          # if you change any of the build flags or adapt the build otherwise, increase the v1 to invalidate the cache
+          # if you change any of the build flags or adapt the build otherwise, increase the version suffix to invalidate the cache
           key: geos-${{ env.GEOS_VERSION }}-${{ runner.os }}-v2
 
       - name: Build geos
@@ -75,7 +75,7 @@ jobs:
         shell: bash
         run: |
           git clone -b ${GEOS_VERSION} --depth 1 https://github.com/libgeos/geos
-          cmake -Bcmake_build_debug -DCMAKE_INSTALL_PREFIX=install/geos geos
+          cmake -Bcmake_build_debug -DCMAKE_DEBUG_POSTFIX=d -DCMAKE_INSTALL_PREFIX=install/geos geos
           cmake --build cmake_build_debug --config Debug --target install -j 4
           cmake -Bcmake_build -DCMAKE_INSTALL_PREFIX=install/geos geos
           cmake --build cmake_build --config Release --target install -j 4
