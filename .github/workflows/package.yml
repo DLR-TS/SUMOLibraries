@@ -52,10 +52,10 @@ jobs:
         shell: bash
         run: |
           git clone --recurse-submodules -b v${GRPC_VERSION} --depth 1 --shallow-submodules https://github.com/grpc/grpc
-          cmake -Bcmake_build_debug -DCMAKE_DEBUG_POSTFIX=d -DgRPC_INSTALL=ON -DgRPC_BUILD_TESTS=OFF -DCMAKE_CXX_STANDARD=17 -DCMAKE_INSTALL_PREFIX=install/grpc grpc
-          cmake --build cmake_build_debug --config Debug --target install -j 4
-          cmake -Bcmake_build -DgRPC_INSTALL=ON -DgRPC_BUILD_TESTS=OFF -DCMAKE_CXX_STANDARD=17 -DCMAKE_INSTALL_PREFIX=install/grpc grpc
-          cmake --build cmake_build --config Release --target install -j 4
+          cmake -Bgrpc/cmake_build_debug -DCMAKE_DEBUG_POSTFIX=d -DgRPC_INSTALL=ON -DgRPC_BUILD_TESTS=OFF -DCMAKE_CXX_STANDARD=17 -DCMAKE_INSTALL_PREFIX=install/grpc grpc
+          cmake --build grpc/cmake_build_debug --config Debug --target install -j 4
+          cmake -Bgrpc/cmake_build -DgRPC_INSTALL=ON -DgRPC_BUILD_TESTS=OFF -DCMAKE_CXX_STANDARD=17 -DCMAKE_INSTALL_PREFIX=install/grpc grpc
+          cmake --build grpc/cmake_build --config Release --target install -j 4
           cp grpc/LICENSE install/grpc
 
       - name: Copy gRPC
@@ -75,10 +75,10 @@ jobs:
         shell: bash
         run: |
           git clone -b ${GEOS_VERSION} --depth 1 https://github.com/libgeos/geos
-          cmake -Bcmake_build_debug -DCMAKE_DEBUG_POSTFIX=d -DCMAKE_INSTALL_PREFIX=install/geos geos
-          cmake --build cmake_build_debug --config Debug --target install -j 4
-          cmake -Bcmake_build -DCMAKE_INSTALL_PREFIX=install/geos geos
-          cmake --build cmake_build --config Release --target install -j 4
+          cmake -Bgeos/cmake_build_debug -DCMAKE_DEBUG_POSTFIX=d -DCMAKE_INSTALL_PREFIX=install/geos geos
+          cmake --build geos/cmake_build_debug --config Debug --target install -j 4
+          cmake -Bgeos/cmake_build -DCMAKE_INSTALL_PREFIX=install/geos geos
+          cmake --build geos/cmake_build --config Release --target install -j 4
           cp geos/COPYING install/geos
 
       - name: Copy geos
