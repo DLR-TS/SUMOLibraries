@@ -11,6 +11,7 @@ on:
 
 env:
   GRPC_VERSION: 1.82.0
+  GEOS_VERSION: 3.15.1
 
 jobs:
   package:
@@ -58,7 +59,28 @@ jobs:
       - name: Copy gRPC
         shell: bash
         run: cp -a install/grpc dist/${{ steps.meta.outputs.name }}/grpc-${GRPC_VERSION}
-      
+
+      - name: Cache geos
+        id: cache-geos
+        uses: actions/cache@v6
+        with:
+          path: install/geos
+          # if you change any of the build flags or adapt the build otherwise, increase the v1 to invalidate the cache
+          key: geos-${{ env.GEOS_VERSION }}-${{ runner.os }}-v1
+
+      - name: Build geos
+        if: steps.cache-geos.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          git clone --recurse-submodules -b ${GEOS_VERSION} --depth 1 --shallow-submodules https://github.com/libgeos/geos
+          cmake -Bcmake_build -DCMAKE_INSTALL_PREFIX=install/geos geos
+          cmake --build cmake_build --config Release --target install -j 4
+          cp geos/COPYING install/geos
+
+      - name: Copy geos
+        shell: bash
+        run: cp -a install/geos dist/${{ steps.meta.outputs.name }}/geos-${GEOS_VERSION}
+
       # - name: Build / download additional content
       #   run: ...
 
