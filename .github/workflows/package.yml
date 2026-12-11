@@ -39,51 +39,51 @@ jobs:
           # honours export-ignore entries in .gitattributes
           git archive HEAD | tar -x -C "dist/${{ steps.meta.outputs.name }}"
 
-      - name: Cache gRPC
-        id: cache-grpc
-        uses: actions/cache@v6
-        with:
-          path: install/grpc
-          # if you change any of the build flags or adapt the build otherwise, increase the version suffix to invalidate the cache
-          key: grpc-${{ env.GRPC_VERSION }}-${{ runner.os }}-v2
-
-      - name: Build gRPC
-        if: steps.cache-grpc.outputs.cache-hit != 'true'
+      - name: Get gRPC
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPS_TAG: deps-grpc-${{ env.GRPC_VERSION }}-v3
         run: |
-          git clone --recurse-submodules -b v${GRPC_VERSION} --depth 1 --shallow-submodules https://github.com/grpc/grpc
-          cmake -Bgrpc/cmake_build_debug -DCMAKE_DEBUG_POSTFIX=d -DgRPC_INSTALL=ON -DgRPC_BUILD_TESTS=OFF -DCMAKE_CXX_STANDARD=17 -DCMAKE_INSTALL_PREFIX=install/grpc grpc
-          cmake --build grpc/cmake_build_debug --config Debug --target install -j 4
-          cmake -Bgrpc/cmake_build -DgRPC_INSTALL=ON -DgRPC_BUILD_TESTS=OFF -DCMAKE_CXX_STANDARD=17 -DCMAKE_INSTALL_PREFIX=install/grpc grpc
-          cmake --build grpc/cmake_build --config Release --target install -j 4
-          cp grpc/LICENSE install/grpc
+          if gh release download "$DEPS_TAG" -p grpc.zip; then
+            7z x -bso0 grpc.zip -oinstall
+          else
+            git clone --recurse-submodules -b v${GRPC_VERSION} --depth 1 --shallow-submodules https://github.com/grpc/grpc
+            cmake -Bgrpc/cmake_build_debug -DCMAKE_DEBUG_POSTFIX=d -DgRPC_INSTALL=ON -DgRPC_BUILD_TESTS=OFF -DCMAKE_CXX_STANDARD=17 -DCMAKE_INSTALL_PREFIX=install/grpc grpc
+            cmake --build grpc/cmake_build_debug --config Debug --target install -j 4
+            cmake -Bgrpc/cmake_build -DgRPC_INSTALL=ON -DgRPC_BUILD_TESTS=OFF -DCMAKE_CXX_STANDARD=17 -DCMAKE_INSTALL_PREFIX=install/grpc grpc
+            cmake --build grpc/cmake_build --config Release --target install -j 4
+            cp grpc/LICENSE install/grpc
 
-      - name: Copy gRPC
+            if [[ "${GITHUB_EVENT_NAME}" == push ]]; then
+              (cd install && 7z a -bso0 ../grpc.zip grpc)
+              gh release create "$DEPS_TAG" grpc.zip --prerelease --title "$DEPS_TAG" --notes "gRPC build cache"
+            fi
+          fi
+          mv install/grpc dist/${{ steps.meta.outputs.name }}/grpc-${GRPC_VERSION}
+
+      - name: Get GEOS
         shell: bash
-        run: cp -a install/grpc dist/${{ steps.meta.outputs.name }}/grpc-${GRPC_VERSION}
-
-      - name: Cache geos
-        id: cache-geos
-        uses: actions/cache@v6
-        with:
-          path: install/geos
-          # if you change any of the build flags or adapt the build otherwise, increase the version suffix to invalidate the cache
-          key: geos-${{ env.GEOS_VERSION }}-${{ runner.os }}-v2
-
-      - name: Build geos
-        if: steps.cache-geos.outputs.cache-hit != 'true'
-        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPS_TAG: deps-geos-${{ env.GEOS_VERSION }}-v3
         run: |
-          git clone -b ${GEOS_VERSION} --depth 1 https://github.com/libgeos/geos
-          cmake -Bgeos/cmake_build_debug -DCMAKE_DEBUG_POSTFIX=d -DCMAKE_INSTALL_PREFIX=install/geos geos
-          cmake --build geos/cmake_build_debug --config Debug --target install -j 4
-          cmake -Bgeos/cmake_build -DCMAKE_INSTALL_PREFIX=install/geos geos
-          cmake --build geos/cmake_build --config Release --target install -j 4
-          cp geos/COPYING install/geos
+          if gh release download "$DEPS_TAG" -p geos.zip; then
+            7z x -bso0 geos.zip -oinstall
+          else
+            git clone -b ${GEOS_VERSION} --depth 1 https://github.com/libgeos/geos
+            cmake -Bgeos/cmake_build_debug -DCMAKE_DEBUG_POSTFIX=d -DCMAKE_INSTALL_PREFIX=install/geos geos
+            cmake --build geos/cmake_build_debug --config Debug --target install -j 4
+            cmake -Bgeos/cmake_build -DCMAKE_INSTALL_PREFIX=install/geos geos
+            cmake --build geos/cmake_build --config Release --target install -j 4
+            cp geos/COPYING install/geos
 
-      - name: Copy geos
-        shell: bash
-        run: cp -a install/geos dist/${{ steps.meta.outputs.name }}/geos-${GEOS_VERSION}
+            if [[ "${GITHUB_EVENT_NAME}" == push ]]; then
+              (cd install && 7z a -bso0 ../geos.zip geos)
+              gh release create "$DEPS_TAG" geos.zip --prerelease --title "$DEPS_TAG" --notes "GEOS build cache"
+            fi
+          fi
+          mv install/geos dist/${{ steps.meta.outputs.name }}/geos-${GEOS_VERSION}
 
       # - name: Build / download additional content
       #   run: ...
