@@ -39,7 +39,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ci/cached_build.sh geos 1.82.0 ci/build_grpc.sh
+        run: ci/cached_build.sh grpc 1.82.0 ci/build_grpc.sh
 
       - name: Get GEOS
         shell: bash
