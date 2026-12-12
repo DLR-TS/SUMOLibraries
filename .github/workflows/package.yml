@@ -9,10 +9,6 @@ on:
   pull_request:
   workflow_dispatch:
 
-env:
-  GRPC_VERSION: 1.82.0
-  GEOS_VERSION: 3.15.1
-
 jobs:
   package:
     runs-on: windows-2022
@@ -43,50 +39,19 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          DEPS_TAG: deps-grpc-${{ env.GRPC_VERSION }}-v3
-        run: |
-          if gh release download "$DEPS_TAG" -p grpc.zip; then
-            7z x -bso0 grpc.zip -oinstall
-          else
-            git clone --recurse-submodules -b v${GRPC_VERSION} --depth 1 --shallow-submodules https://github.com/grpc/grpc
-            cmake -Bgrpc/cmake_build_debug -DCMAKE_DEBUG_POSTFIX=d -DgRPC_INSTALL=ON -DgRPC_BUILD_TESTS=OFF -DCMAKE_CXX_STANDARD=17 -DCMAKE_INSTALL_PREFIX=install/grpc grpc
-            cmake --build grpc/cmake_build_debug --config Debug --target install -j 4
-            cmake -Bgrpc/cmake_build -DgRPC_INSTALL=ON -DgRPC_BUILD_TESTS=OFF -DCMAKE_CXX_STANDARD=17 -DCMAKE_INSTALL_PREFIX=install/grpc grpc
-            cmake --build grpc/cmake_build --config Release --target install -j 4
-            cp grpc/LICENSE install/grpc
-
-            if [[ "${GITHUB_EVENT_NAME}" == push ]]; then
-              (cd install && 7z a -bso0 ../grpc.zip grpc)
-              gh release create "$DEPS_TAG" grpc.zip --prerelease --title "$DEPS_TAG" --notes "gRPC build cache"
-            fi
-          fi
-          mv install/grpc dist/${{ steps.meta.outputs.name }}/grpc-${GRPC_VERSION}
+        run: ci/cached_build.sh geos 1.82.0 ci/build_grpc.sh
 
       - name: Get GEOS
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          DEPS_TAG: deps-geos-${{ env.GEOS_VERSION }}-v3
-        run: |
-          if gh release download "$DEPS_TAG" -p geos.zip; then
-            7z x -bso0 geos.zip -oinstall
-          else
-            git clone -b ${GEOS_VERSION} --depth 1 https://github.com/libgeos/geos
-            cmake -Bgeos/cmake_build_debug -DCMAKE_DEBUG_POSTFIX=d -DCMAKE_INSTALL_PREFIX=install/geos geos
-            cmake --build geos/cmake_build_debug --config Debug --target install -j 4
-            cmake -Bgeos/cmake_build -DCMAKE_INSTALL_PREFIX=install/geos geos
-            cmake --build geos/cmake_build --config Release --target install -j 4
-            cp geos/COPYING install/geos
+        run: ci/cached_build.sh geos 3.15.1 ci/build_geos.sh
 
-            if [[ "${GITHUB_EVENT_NAME}" == push ]]; then
-              (cd install && 7z a -bso0 ../geos.zip geos)
-              gh release create "$DEPS_TAG" geos.zip --prerelease --title "$DEPS_TAG" --notes "GEOS build cache"
-            fi
-          fi
-          mv install/geos dist/${{ steps.meta.outputs.name }}/geos-${GEOS_VERSION}
-
-      # - name: Build / download additional content
-      #   run: ...
+      - name: Get JuPedSim
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ci/cached_build.sh jupedsim 1.4.3 ci/build_jupedsim.sh
 
       - name: Create zip
         working-directory: dist
@@ -98,25 +63,11 @@ jobs:
           path: ${{ steps.meta.outputs.name }}.zip
           archive: false
 
-  release:
-    # only publish for version tags
-    needs: package
-    if: startsWith(github.ref, 'refs/tags/')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write   # needed to create the release
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          path: artifacts
-          skip-decompress: true
-
       - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" artifacts/*.zip \
+          gh release create "${GITHUB_REF_NAME}" "${{ steps.meta.outputs.name }}.zip" \
             --title "${GITHUB_REF_NAME}" \
             --generate-notes
- 
