@@ -540,7 +540,7 @@ void FXGLVisual::create(){
       int bestvis,dmatch,bestmatch;
       int dred,dgreen,dblue,ddepth,dalpha,dstencil;
       int daccred,daccgreen,daccblue,daccalpha;
-      int chosen,nvi,i;
+      int nvi,i;
 
       // Get some window handle
       hdc=GetDC(GetDesktopWindow());
@@ -559,10 +559,6 @@ void FXGLVisual::create(){
 
         // Get info about this visual
         DescribePixelFormat(hdc,i,sizeof(PIXELFORMATDESCRIPTOR),&pfd);
-
-        // Make sure this visual is valid
-        chosen=ChoosePixelFormat(hdc,&pfd);
-        if(chosen!=i) continue;
 
         // Draw to window is required
         if(!(pfd.dwFlags&PFD_DRAW_TO_WINDOW)) continue;
@@ -710,8 +706,8 @@ void FXGLVisual::create(){
         FXTRACE((150,"  stereo      = %d\n",glstereo));
         FXTRACE((150,"  accelerated = %d\n",glaccel));
 
-        // May the best visual win
-        if(dmatch<=bestmatch){
+        // Validate only visuals that can match or improve the best score.
+        if(dmatch<=bestmatch && ChoosePixelFormat(hdc,&pfd)==i){
           bestmatch=dmatch;
           bestvis=i;
           }
