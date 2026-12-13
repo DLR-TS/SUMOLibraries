@@ -75,7 +75,7 @@ jobs:
             TAG="${GITHUB_REF_NAME}"
             PRERELEASE=""
           else
-            TAG="${{ steps.meta.outputs.name }}"
+            TAG="${GITHUB_SHA::8}"
             PRERELEASE="--prerelease"
           fi
           gh release create "${TAG}" "${{ steps.meta.outputs.name }}.zip" \
