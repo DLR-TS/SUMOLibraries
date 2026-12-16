@@ -1,5 +1,5 @@
 # SUMOLibraries
-This repository contains the current SUMO Libraries used in Windows and compatible with Visual Studio 2019. It includes:
+This repository contains the ready to use builds of SUMO Libraries used in Windows and compatible with Visual Studio 2019. It includes:
 
 | Library       | License                      | Link                                            |
 |---------------|------------------------------|-------------------------------------------------|
@@ -10,13 +10,11 @@ This repository contains the current SUMO Libraries used in Windows and compatib
 | fmt           | MIT                          | <https://fmt.dev/>                              |
 | fox           | LGPL 2.1 + Addendum          | <http://www.fox-toolkit.org/>                   |
 | gdal          | MIT                          | <https://gdal.org/>                             |
-| geos          | LGPL 2.1                     | <https://libgeos.org/>                          |
 | gettext       | GPL 3.0                      | <https://www.gnu.org/software/gettext/>         |
 | gl2ps         | LGPL 2.0 / GL2PS             | <https://geuz.org/gl2ps/>                       |
 | glew          | BSD-3-Clause / MIT           | <http://glew.sourceforge.net/>                  |
 | glm           | MIT                          | <https://github.com/g-truc/glm>                 |
 | googletest    | BSD-3-Clause                 | <https://github.com/google/googletest>          |
-| jupedsim      | LGPL 3.0                     | <https://jupedsim.org/>                         |
 | libspatialite | MPL 1.1 / GPL 2.0 / LGPL 2.1 | <https://www.gaia-gis.it/fossil/libspatialite/> |
 | OSG           | OSGPL 1.0                    | <https://www.openscenegraph.org/>               |
 | proj          | MIT                          | <https://proj.org/>                             |
@@ -58,12 +56,28 @@ And other auxiliary third-party libraries:
 | xsimd        | BSD-3-Clause                            | <https://github.com/xtensor-stack/xsimd>       |
 | zlib         | zlib License                            | <https://zlib.net>                             |
 
-
 > [!NOTE]  
 > For bzip2 we use the experimental version instead of the stable release
 
 The `/runtimes` directory includes some files associated to the Microsoft Visual C++ Redistributable package.
 
+
+Furthermore it builds in its CI process a few more dependencies which are included in the release
+(those will only work with Visual Studio 2022 and later)
+
+| Library       | License                      | Link                                            |
+|---------------|------------------------------|-------------------------------------------------|
+| geos          | LGPL 2.1                     | <https://libgeos.org/>                          |
+| grpc          | Apache License 2.0           | <https://grpc.io>                               |
+| jupedsim      | LGPL 3.0                     | <https://jupedsim.org/>                         |
+
+
 # How to configure
 
-* Define the SUMO_LIBRARIES environment variable with the path to which this repository was cloned to (For Example: "C:\SUMOLibraries")
+Clone this repository only if you want to change the libraries. I you just want to use them,
+[download a release](https://github.com/DLR-TS/SUMOLibraries/releases). If you already have the
+[SUMO repository](https://github.com/eclipse-sumo/sumo) cloned, you can simply run
+the `tools/devel/download_sumolibraries.py` script to always get the most recent version.
+Be aware that this may require a few GB on your hard disk.
+
+* Define the SUMO_LIBRARIES environment variable with the path to which you downloaded (for example: "C:\SUMOLibraries-1.30.0.dev1").
